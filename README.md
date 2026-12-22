@@ -11,3 +11,14 @@ This project currently evolves around and is driven by a single game: `Arma:Cold
 
 For the beginning, only the [GameSpy protocol 1](http://int64.org/docs/gamestat-protocols/gamespy.html) will be supported and therefore only games which use that one. I tried to allow a game to define what protocol it is using, but this makes the whole code completly complicated, which made me fail so far.
 Once everything is up and running as planned, I might get back to adding support for the other protocols.
+
+Docker
+------
+
+Every push to `master` builds `ghcr.io/ofpisnotdead-com/powerserver` (tags `latest` and `sha-<commit>`).
+
+```
+docker run -d -p 27900:27900/udp -p 28900:28900/tcp ghcr.io/ofpisnotdead-com/powerserver
+```
+
+The working directory is `/data`: `settings.cfg` is read from there, and `banlist.cfg`, `server.log` and `servers.txt` are written there. Mount a volume on `/data` to keep them. The image runs without `PowerServer.policy`, so no SecurityManager is set up and a current JRE works. Game servers must reach the master with their real public address; heartbeats from private addresses are ignored.
