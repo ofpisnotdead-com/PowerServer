@@ -22,3 +22,15 @@ docker run -d -p 27900:27900/udp -p 28900:28900/tcp ghcr.io/ofpisnotdead-com/pow
 ```
 
 The working directory is `/data`: `settings.cfg` is read from there, and `banlist.cfg`, `server.log` and `servers.txt` are written there. Mount a volume on `/data` to keep them. The image runs without `PowerServer.policy`, so no SecurityManager is set up and a current JRE works. Game servers must reach the master with their real public address; heartbeats from private addresses are ignored.
+
+Tests
+-----
+
+`mvn test` runs the unit tests. The protocol tests in `test/blackbox` start five masters (private, two federated peers, and one each for the host and connection limit bans) in a container network on `192.0.2.0/24` and talk to them from fake game servers and list clients:
+
+```
+docker compose -f test/blackbox/compose.yaml run --build --rm tests
+docker compose -f test/blackbox/compose.yaml down -v
+```
+
+Set `IMAGE` and drop `--build` to test a published image. The GameSpy validate and enctype2 code in `test/blackbox/lib` is ported from Luigi Auriemma's reference implementation, so it checks the server independently of its own encoder.

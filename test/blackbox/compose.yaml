@@ -1,0 +1,70 @@
+name: powerserver-blackbox
+
+x-master: &master
+  image: ${IMAGE:-powerserver:blackbox}
+  build: ../..
+  healthcheck:
+    test: ["CMD-SHELL", "test -s /data/server.log"]
+    interval: 1s
+    retries: 30
+
+x-healthy: &healthy
+  condition: service_healthy
+
+services:
+  master:
+    <<: *master
+    networks: {test: {ipv4_address: 192.0.2.10}}
+    volumes:
+      - master:/data
+      - ./config/private.cfg:/data/settings.cfg:ro,z
+  peer-a:
+    <<: *master
+    networks: {test: {ipv4_address: 192.0.2.11}}
+    volumes:
+      - peer-a:/data
+      - ./config/public.cfg:/data/settings.cfg:ro,z
+      - ./config/masterservers.txt:/data/masterservers.txt:ro,z
+  peer-b:
+    <<: *master
+    networks: {test: {ipv4_address: 192.0.2.12}}
+    volumes:
+      - peer-b:/data
+      - ./config/public.cfg:/data/settings.cfg:ro,z
+      - ./config/masterservers.txt:/data/masterservers.txt:ro,z
+  limits:
+    <<: *master
+    networks: {test: {ipv4_address: 192.0.2.13}}
+    volumes:
+      - limits:/data
+      - ./config/private.cfg:/data/settings.cfg:ro,z
+  connections:
+    <<: *master
+    networks: {test: {ipv4_address: 192.0.2.14}}
+    volumes:
+      - connections:/data
+      - ./config/private.cfg:/data/settings.cfg:ro,z
+  tests:
+    image: docker.io/library/ruby:3.4-slim
+    depends_on: {master: *healthy, peer-a: *healthy, peer-b: *healthy, limits: *healthy, connections: *healthy}
+    networks: {test: {ipv4_address: 192.0.2.20}}
+    environment: {BB_SELF: 192.0.2.20}
+    working_dir: /bb
+    volumes:
+      - ./:/bb:ro,z
+      - master:/masters/master:ro
+      - limits:/masters/limits:ro
+    command: [ruby, -Ilib, -Itest, -e, 'Dir.glob("test/*_test.rb").each { |f| load f }']
+
+networks:
+  test:
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24
+
+volumes:
+  master:
+  peer-a:
+  peer-b:
+  limits:
+  connections:
