@@ -32,7 +32,7 @@ public class CommandsCommand extends CommandBase {
         sb.append("commands\t_\t_\tShows this list of available commands\n");
         sb.append("help    \t_\t_\tDisplays some general information about this application\n");
         sb.append("exit    \t_\t_\tShuts down the server. Aliases: quit, shutdown, stop, end");
-        Logger.logStatic(LogLevel.VERY_LOW, sb.toString(), true);
+        Logger.logStatic(LogLevel.VERY_LOW, sb.toString());
     }
 
 }

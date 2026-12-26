@@ -60,7 +60,7 @@ public class Settings {
         this.masterServerLists.clear();
         this.supportedGames.clear();
         BufferedReader br = null;
-        Logger.logStatic(LogLevel.NORMAL, "Loading the settings file ...", true);
+        Logger.logStatic(LogLevel.NORMAL, "Loading the settings file ...");
         try {
             br = new BufferedReader(new FileReader(this.settingsFile));
             String line = null;
@@ -79,7 +79,7 @@ public class Settings {
                 }
             }
         } catch(IOException e) {
-            Logger.logStatic(LogLevel.VERY_LOW, "IO Error while reading settings file: " + this.settingsFile.getName() + ": " + e.getMessage(), true);
+            Logger.logStatic(LogLevel.VERY_LOW, "IO Error while reading settings file: " + this.settingsFile.getName() + ": " + e.getMessage());
         } finally {
             if(br != null) {
                 try {
@@ -87,7 +87,7 @@ public class Settings {
                 } catch(IOException e) {}
             }
         }
-        Logger.logStatic(LogLevel.LOW, "The server is operating in " + (this.isPublicMode() ? "PUBLIC" : "PRIVATE") + " mode", true);
+        Logger.logStatic(LogLevel.LOW, "The server is operating in " + (this.isPublicMode() ? "PUBLIC" : "PRIVATE") + " mode");
     }
 
     enum ConfigSection {
@@ -200,7 +200,7 @@ public class Settings {
             }
         }
         if(!logMessage.isEmpty()) {
-            Logger.logStatic(LogLevel.LOW, "The loaded master servers are:\n" + logMessage, true);
+            Logger.logStatic(LogLevel.LOW, "The loaded master servers are:\n" + logMessage);
         }
         return list;
     }

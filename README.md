@@ -21,7 +21,7 @@ Every push to `master` builds `ghcr.io/ofpisnotdead-com/powerserver` (tags `late
 docker run -d -p 27900:27900/udp -p 28900:28900/tcp ghcr.io/ofpisnotdead-com/powerserver
 ```
 
-The working directory is `/data`: `settings.cfg` is read from there, and `banlist.cfg`, `server.log` and `servers.txt` are written there. Mount a volume on `/data` to keep them. The image runs without `PowerServer.policy`, so no SecurityManager is set up and a current JRE works. Game servers must reach the master with their real public address; heartbeats from private addresses are ignored.
+The working directory is `/data`: `settings.cfg` is read from there, and `banlist.cfg`, `server.log` and `servers.txt` are written there. Mount a volume on `/data` to keep them; the log also goes to stdout. The image runs without `PowerServer.policy`, so no SecurityManager is set up and a current JRE works. Game servers must reach the master with their real public address; heartbeats from private addresses are ignored.
 
 Tests
 -----

@@ -16,11 +16,9 @@ public class Logger {
     private File logFile;
     private SimpleDateFormat dateFormat;
     private static Logger instance;
-    public static boolean guiInUse;
     private LogLevel logLevel;
 
     public Logger(File logFile) throws IOException {
-        guiInUse = false;
         instance = this;
         this.logLevel = LogLevel.NORMAL;
         this.logFile = logFile;
@@ -41,44 +39,30 @@ public class Logger {
         logStatic(level, sb.toString());
     }
 
-    public static void logStackTraceStatic(LogLevel level, String message, Exception e, boolean printToSystemOut) {
+    public static void logStackTraceStatic(LogLevel level, String message, Exception e) {
         ByteArrayOutputStream ba = new ByteArrayOutputStream();
         PrintWriter pw = new PrintWriter(ba);
         pw.println(message);
         e.printStackTrace(pw);
         pw.close();
-        logStatic(level, ba.toString(), printToSystemOut);
-    }
-
-    public static void logStackTraceStatic(LogLevel level, String message, Exception e) {
-        Logger.logStackTraceStatic(level, message, e, false);
-    }
-
-    public void log(LogLevel level, String message, boolean printToSystemOut) {
-        if(level.doesPass(this.getLogLevel())) {
-            this.writeToFile(message, printToSystemOut);
-        }
+        logStatic(level, ba.toString());
     }
 
     public void log(LogLevel level, String message) {
-        this.log(level, message, false);
-    }
-
-    public static void logStatic(LogLevel level, String message, boolean printToSystemOut) {
-        if(instance != null && level.doesPass(instance.getLogLevel())) {
-            instance.writeToFile(message, printToSystemOut);
+        if(level.doesPass(this.getLogLevel())) {
+            this.writeToFile(message);
         }
     }
 
     public static void logStatic(LogLevel level, String message) {
-        Logger.logStatic(level, message, false);
+        if(instance != null && level.doesPass(instance.getLogLevel())) {
+            instance.writeToFile(message);
+        }
     }
 
-    private synchronized void writeToFile(String message, boolean printToSystemOut) {
+    private synchronized void writeToFile(String message) {
         String output = this.currentTimeString() + " " + message;
-        if(guiInUse || printToSystemOut) {
-            System.out.println(output);
-        }
+        System.out.println(output);
         BufferedWriter bw = null;
         try {
             bw = new BufferedWriter(new FileWriter(this.logFile, true));
