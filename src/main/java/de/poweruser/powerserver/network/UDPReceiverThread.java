@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 import de.poweruser.powerserver.logger.LogLevel;
 import de.poweruser.powerserver.logger.Logger;
+import de.poweruser.powerserver.main.Metrics;
 import de.poweruser.powerserver.main.security.BanManager;
 import de.poweruser.powerserver.main.security.SecurityBanException;
 import de.poweruser.powerserver.settings.Settings;
@@ -75,6 +76,7 @@ public class UDPReceiverThread extends Observable implements Runnable {
 
     protected void banSender(InetAddress sender, long duration, TimeUnit unit) {
         if(this.banManager.addTempBanByDuration(sender, duration, unit)) {
+            Metrics.increment("powerserver_bans_total", "reason", "flood");
             long minutes = TimeUnit.MINUTES.convert(duration, unit);
             Logger.logStatic(LogLevel.NORMAL, "Temporary Ban of " + minutes + " " + TimeUnit.MINUTES.toString().toLowerCase() + " for " + sender.getHostAddress() + ". Too much data is incoming too fast from this host.");
         }

@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit;
 
 import de.poweruser.powerserver.logger.LogLevel;
 import de.poweruser.powerserver.logger.Logger;
+import de.poweruser.powerserver.main.Metrics;
 import de.poweruser.powerserver.main.security.BanManager;
 import de.poweruser.powerserver.main.security.SecurityBanException;
 import de.poweruser.powerserver.network.QueryConnection.State;
@@ -81,6 +82,10 @@ public class TCPManager implements Runnable {
         }
     }
 
+    public int getConnectionCount() {
+        return this.connections.size();
+    }
+
     public boolean isSocketClosed() {
         return this.serverSocket.isClosed();
     }
@@ -107,6 +112,8 @@ public class TCPManager implements Runnable {
                 this.guard.untrackConnection(c);
                 iter.remove();
                 State failed = c.getFailedState();
+                String result = failed != null ? failed.toString().toLowerCase() : (c.hasSentList() ? "ok" : "closed");
+                Metrics.increment("powerserver_list_requests_total", "enctype", c.getEncTypeToString().toLowerCase(), "result", result);
                 if(failed != null) {
                     String logMessage = "QUERY (EncType: " + c.getEncTypeToString() + ") FAILED from " + c.getClientAddress().toString() + " State: " + failed.toString();
                     String failMessage = c.getFailMessage();
@@ -174,6 +181,7 @@ public class TCPManager implements Runnable {
             TimeUnit unit = TimeUnit.MINUTES;
             long duration = settings.getTempBanDuration(unit);
             if(this.banManager.addTempBanByDuration(address, duration, unit)) {
+                Metrics.increment("powerserver_bans_total", "reason", "connections");
                 Logger.logStatic(LogLevel.NORMAL, "Temporary ban of " + duration + " " + unit.toString().toLowerCase() + " for " + address.toString() + ". Too many open connections");
             }
             if(this.map.containsKey(address)) {

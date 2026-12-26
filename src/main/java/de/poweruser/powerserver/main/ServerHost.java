@@ -59,6 +59,7 @@ public class ServerHost {
             if(!gsi.checkLastHeartbeat(settings.getAllowedHeartbeatTimeout(TimeUnit.MINUTES), TimeUnit.MINUTES)) {
                 if(!gsi.checkLastMessage(settings.getMaximumServerTimeout(TimeUnit.MINUTES), TimeUnit.MINUTES)) {
                     iter.remove();
+                    Metrics.increment("powerserver_servers_removed_total", "game", this.gameBase.getGameName());
                     Logger.logStatic(LogLevel.NORMAL, "Removed server " + socketAddress.toString() + " (" + gsi.getServerName() + ") of game " + ((GameServerBase) gsi).getDisplayName() + ". Timeout reached.");
                 } else if(!gsi.checkLastQueryRequest(settings.getEmergencyQueryInterval(TimeUnit.MINUTES), TimeUnit.MINUTES)) {
                     if(serversToQuery == null) {
@@ -80,16 +81,20 @@ public class ServerHost {
 
     protected List<InetSocketAddress> getActiveServers(Settings settings) {
         List<InetSocketAddress> activeServers = null;
-        Iterator<Entry<Integer, GameServerInterface>> iter = this.serverList.entrySet().iterator();
-        while(iter.hasNext()) {
-            GameServerInterface gsi = iter.next().getValue();
-            if(gsi.checkLastMessage(settings.getMaximumServerTimeout(TimeUnit.MINUTES), TimeUnit.MINUTES)) {
-                if(gsi.hasAnsweredToQuery()) {
-                    if(activeServers == null) {
-                        activeServers = new ArrayList<InetSocketAddress>();
-                    }
-                    activeServers.add(gsi.getSocketAddress());
-                }
+        for(GameServerInterface gsi: this.getActiveGameServers(settings)) {
+            if(activeServers == null) {
+                activeServers = new ArrayList<InetSocketAddress>();
+            }
+            activeServers.add(gsi.getSocketAddress());
+        }
+        return activeServers;
+    }
+
+    protected List<GameServerInterface> getActiveGameServers(Settings settings) {
+        List<GameServerInterface> activeServers = new ArrayList<GameServerInterface>();
+        for(GameServerInterface gsi: this.serverList.values()) {
+            if(gsi.checkLastMessage(settings.getMaximumServerTimeout(TimeUnit.MINUTES), TimeUnit.MINUTES) && gsi.hasAnsweredToQuery()) {
+                activeServers.add(gsi);
             }
         }
         return activeServers;

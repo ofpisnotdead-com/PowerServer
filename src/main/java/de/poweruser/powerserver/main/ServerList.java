@@ -2,6 +2,7 @@ package de.poweruser.powerserver.main;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -138,6 +139,14 @@ public class ServerList {
         return list;
     }
 
+    public List<GameServerInterface> getActiveGameServers(Settings settings) {
+        List<GameServerInterface> list = new ArrayList<GameServerInterface>();
+        for(ServerHost host: this.servers.values()) {
+            list.addAll(host.getActiveGameServers(settings));
+        }
+        return list;
+    }
+
     public void queryServer(InetSocketAddress server, UDPSender udpSender, boolean queryPlayers) {
         GameServerInterface gsi = this.getServer(server);
         if(gsi != null) {
@@ -148,6 +157,7 @@ public class ServerList {
 
     public void blockHost(InetAddress host, BanManager<InetAddress> banManager, TimeUnit timeUnit, long tempBanDuration) {
         if(banManager.addTempBanByDuration(host, tempBanDuration, timeUnit)) {
+            Metrics.increment("powerserver_bans_total", "reason", "servers_per_host");
             Logger.logStatic(LogLevel.NORMAL, "Temporary ban of " + String.valueOf(tempBanDuration) + " " + timeUnit.toString().toLowerCase() + " for " + host.toString() + ". This host exceeds the 'servers per host' limit");
         }
         if(this.servers.containsKey(host)) {

@@ -27,6 +27,7 @@ import de.poweruser.powerserver.commands.ReloadSettingsCommand;
 import de.poweruser.powerserver.exceptions.LocalServerHostException;
 import de.poweruser.powerserver.exceptions.TooManyServersPerHostException;
 import de.poweruser.powerserver.games.GameBase;
+import de.poweruser.powerserver.games.GameServerInterface;
 import de.poweruser.powerserver.games.GamesEnum;
 import de.poweruser.powerserver.games.GeneralDataKeysEnum;
 import de.poweruser.powerserver.gamespy.EncType;
@@ -35,6 +36,7 @@ import de.poweruser.powerserver.logger.Logger;
 import de.poweruser.powerserver.main.parser.GamespyProtocol1Parser;
 import de.poweruser.powerserver.main.parser.ParserException;
 import de.poweruser.powerserver.main.security.BanManager;
+import de.poweruser.powerserver.network.MetricsServer;
 import de.poweruser.powerserver.network.TCPManager;
 import de.poweruser.powerserver.network.UDPManager;
 import de.poweruser.powerserver.network.UDPMessage;
@@ -56,6 +58,8 @@ public class PowerServer {
     private Set<GameBase> supportedGames;
     private CommandRegistry commandReg;
     private BanManager<InetAddress> banManager;
+    private MetricsServer metricsServer;
+    private long lastMetricsUpdate;
 
     public static final String VERSION = "1.3.0";
 
@@ -87,6 +91,9 @@ public class PowerServer {
         this.tcpManager = new TCPManager(MASTERSERVER_TCP_PORT, this.settings, this.banManager);
         this.reloadSettingsFile();
         this.gsp1Parser = new GamespyProtocol1Parser();
+        if(this.settings.getMetricsPort() > 0) {
+            this.metricsServer = new MetricsServer(this.settings.getMetricsPort());
+        }
     }
 
     public void reloadSettingsFile() {
@@ -181,7 +188,32 @@ public class PowerServer {
                 Logger.logStatic(LogLevel.HIGH, "Dumping servers to file");
                 this.dumpServersToFile();
             }
+
+            if(this.metricsServer != null && System.currentTimeMillis() - this.lastMetricsUpdate > 1000L) {
+                this.updateMetrics();
+            }
         }
+    }
+
+    private void updateMetrics() {
+        Metrics.Gauges gauges = new Metrics.Gauges();
+        gauges.add("powerserver_info", 1, "version", VERSION);
+        gauges.add("powerserver_master_servers", this.masterServers != null ? this.masterServers.size() : 0);
+        gauges.add("powerserver_list_connections", this.tcpManager.getConnectionCount());
+        HashMap<GameBase, List<GameServerInterface>> active = new HashMap<GameBase, List<GameServerInterface>>();
+        for(GameBase game: this.supportedGames) {
+            active.put(game, game.getServerList().getActiveGameServers(this.settings));
+            gauges.add("powerserver_servers", active.get(game).size(), "game", game.getGameName());
+        }
+        for(GameBase game: this.supportedGames) {
+            for(GameServerInterface gsi: active.get(game)) {
+                InetSocketAddress address = gsi.getSocketAddress();
+                String name = gsi.getServerName();
+                gauges.add("powerserver_server_players", gsi.getPlayerCount(), "game", game.getGameName(), "server", address.getHostString() + ":" + (address.getPort() - 1), "name", name != null ? name : "");
+            }
+        }
+        Metrics.setGauges(gauges.toString());
+        this.lastMetricsUpdate = System.currentTimeMillis();
     }
 
 	private void dumpServersToFile() {
@@ -215,6 +247,7 @@ public class PowerServer {
         try {
             data = this.gsp1Parser.parse(null, message);
         } catch(ParserException e) {
+            Metrics.increment("powerserver_udp_messages_total", "type", "invalid");
             Logger.logStatic(LogLevel.HIGH, "Error while parsing an incoming udpmessage:");
             Logger.log(LogLevel.HIGH, e);
         }
@@ -223,8 +256,10 @@ public class PowerServer {
         if(data != null) {
             GameBase game = data.getGame();
             if(game == null && !data.isQueryAnswer()) {
+                Metrics.increment("powerserver_udp_messages_total", "type", "unknown_game");
                 Logger.logStatic(LogLevel.HIGH, "Couldnt find corresponding game for message: " + message.toString());
             } else if(game != null && !this.isGameSupported(game)) {
+                Metrics.increment("powerserver_udp_messages_total", "type", "unknown_game");
                 Logger.logStatic(LogLevel.HIGH, "Got an incoming message for an unsupported game: " + message.toString());
             } else {
                 InetSocketAddress sender = message.getSender();
@@ -265,6 +300,9 @@ public class PowerServer {
                 try {
                     UDPSender udpSender = this.udpManager.getUDPSender();
                     if(data.isHeartBeat()) {
+                        if(!manuallyAdded) {
+                            Metrics.increment("powerserver_udp_messages_total", "type", "heartbeat");
+                        }
                         boolean firstHeartBeat = list.incomingHeartBeat(server, data, manuallyAdded);
                         if(this.settings.isPublicMode()) {
                             udpSender.queueHeartBeatBroadcast(masterServers, game.createHeartbeatBroadcast(server, data));
@@ -280,19 +318,23 @@ public class PowerServer {
                                 }
                             }
                             if(this.masterServers.contains(sender.getAddress())) {
+                                Metrics.increment("powerserver_udp_messages_total", "type", "relay");
                                 boolean firstHeartBeat = list.incomingHeartBeatBroadcast(server, data);
                                 if((firstHeartBeat || (data.hasStateChanged() && this.settings.getQueryServersOnHeartbeat())) && list.isBroadcastedServer(server)) {
                                     list.queryServer(server, udpSender, false);
                                 }
                             } else {
+                                Metrics.increment("powerserver_udp_messages_total", "type", "relay_rejected");
                                 Logger.logStatic(LogLevel.NORMAL, "Got a heartbeat broadcast from " + sender.toString() + " which is not listed as a master server!" + this.getUDPMessageString(" Message: ", message));
                             }
                         }
                     } else if(data.isQueryAnswer()) {
+                        Metrics.increment("powerserver_udp_messages_total", "type", "query_answer");
                         if(list.incomingQueryAnswer(server, data) && this.settings.isPublicMode()) {
                             udpSender.queueHeartBeatBroadcast(masterServers, game.createHeartbeatBroadcast(server, data));
                         }
                     } else {
+                        Metrics.increment("powerserver_udp_messages_total", "type", "unknown");
                         Logger.logStatic(LogLevel.HIGH, "Received a UDPMessage from " + sender.getAddress().toString() + " that could not be recognised as either a heartbeat, a heartbeat broadcast or a query answer." + this.getUDPMessageString(" Message: ", message));
                     }
                 } catch(TooManyServersPerHostException exception) {
@@ -306,6 +348,9 @@ public class PowerServer {
         this.running = false;
         this.udpManager.shutdown();
         this.tcpManager.shutdown();
+        if(this.metricsServer != null) {
+            this.metricsServer.shutdown();
+        }
     }
 
     private boolean isLastMasterServerLookupDue(boolean download, long timeDiff, TimeUnit inputUnit) {

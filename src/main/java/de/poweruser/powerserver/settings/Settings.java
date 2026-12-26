@@ -30,6 +30,7 @@ public class Settings {
     private int maximumSendViolations;
     private int allowedMinimumSendInterval;
     private int serversDumpInterval;
+    private int metricsPort;
     private int tempBanDuration;
     private int connectionLimitPerClient;
     private int maximumServersPerHost;
@@ -292,5 +293,13 @@ public class Settings {
 	
 	protected void setServersDumpInterval(int interval) {
         this.serversDumpInterval = interval;
+    }
+
+    public int getMetricsPort() {
+        return this.metricsPort;
+    }
+
+    protected void setMetricsPort(int port) {
+        this.metricsPort = port;
     }
 }
