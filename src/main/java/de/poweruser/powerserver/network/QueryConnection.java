@@ -43,6 +43,7 @@ public class QueryConnection {
     private Socket client;
     private State state;
     private State failedState;
+    private boolean listSent;
     private String failMessage;
     private long lastStateChange;
     private DataInputStream in;
@@ -121,6 +122,7 @@ public class QueryConnection {
             case QUERY_RECEIVED:
                 Result sent = this.sendServerList();
                 if(sent.getResult()) {
+                    this.listSent = true;
                     this.changeState(State.LIST_SENT);
                 } else {
                     this.changeStateFail(State.SENDING_FAILED, sent.getMessage());
@@ -326,6 +328,10 @@ public class QueryConnection {
 
     private boolean checkLastStateChange(TimeUnit unit, int value) {
         return (System.currentTimeMillis() - this.lastStateChange) < TimeUnit.MILLISECONDS.convert(value, unit);
+    }
+
+    public boolean hasSentList() {
+        return this.listSent;
     }
 
     public State getFailedState() {

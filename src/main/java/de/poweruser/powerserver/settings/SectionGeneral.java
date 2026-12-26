@@ -70,6 +70,11 @@ public class SectionGeneral extends SettingsReader {
                 if(intVerifier.verify(value)) {
                     settings.setServersDumpInterval(intVerifier.getVerifiedValue());
                 }
+            } else if(key.equalsIgnoreCase("metricsPort")) {
+                intVerifier = new IntVerify(0, 65535);
+                if(intVerifier.verify(value)) {
+                    settings.setMetricsPort(intVerifier.getVerifiedValue());
+                }
             }
         }
     }

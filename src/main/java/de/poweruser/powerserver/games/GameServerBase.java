@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import de.poweruser.powerserver.logger.LogLevel;
 import de.poweruser.powerserver.logger.Logger;
 import de.poweruser.powerserver.main.MessageData;
+import de.poweruser.powerserver.main.Metrics;
 import de.poweruser.powerserver.main.QueryInfo;
 import de.poweruser.powerserver.main.parser.dataverification.IntVerify;
 
@@ -115,6 +116,7 @@ public abstract class GameServerBase implements GameServerInterface {
         if(completeQuery.isQueryAnswer()) {
             this.queryInfo.update(completeQuery);
             if(!this.hasAnswered) {
+                Metrics.increment("powerserver_servers_added_total", "game", this.game.getGameName());
                 String logMessage = "New server for game " + this.getDisplayName() + ": " + this.serverAddress.getAddress().getHostAddress();
                 String gamePort = this.getGamePort();
                 if(gamePort != null) {

@@ -98,6 +98,8 @@ public interface GameServerInterface {
 
     public String getServerName();
 
+    public int getPlayerCount();
+
     public InetSocketAddress getSocketAddress();
 
     /**
