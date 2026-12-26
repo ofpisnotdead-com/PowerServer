@@ -51,11 +51,10 @@ class GamespyValidationTest {
     }
 
     @Test
-    void knownBugChallengesCanContainABackslash() {
-        boolean found = false;
-        for(int i = 0; i < 5000 && !found; i++) {
-            found = GamespyValidation.createChallengeString().indexOf('\\') >= 0;
+    void challengesNeverContainABackslash() {
+        for(int i = 0; i < 5000; i++) {
+            String challenge = GamespyValidation.createChallengeString();
+            assertFalse(challenge.indexOf('\\') >= 0, challenge);
         }
-        assertTrue(found);
     }
 }

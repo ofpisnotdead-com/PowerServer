@@ -160,7 +160,7 @@ public class GamespyValidation {
         for(int i = 0; i < 6; i++) {
             do {
                 rnd = ((rnd * 0x343FDL) + 0x269EC3L) & 0x7FL;
-            } while((rnd < 0x21) || (rnd >= 0x7F));
+            } while((rnd < 0x21) || (rnd >= 0x7F) || (rnd == '\\'));
             out[i] = (byte) rnd;
         }
         return new String(out);
