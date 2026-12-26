@@ -22,7 +22,7 @@ class MetricsTest < Minitest::Test
   def test_the_endpoint_serves_prometheus_text
     text = metrics(MASTER)
     assert_match(/^# TYPE powerserver_info gauge$/, text)
-    assert_match(/^powerserver_info\{version="1\.3\.0"\} 1$/, text)
+    assert_match(/^powerserver_info\{version="1\.4\.0"\} 1$/, text)
   end
 
   def test_a_new_server_shows_up_with_its_players

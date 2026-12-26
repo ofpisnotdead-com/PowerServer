@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] - 2026-12-26
 
 ### Added
 - Prometheus metrics on `/metrics` when `metricsPort` is set: UDP messages by type, list requests by enctype and result, bans by reason, added and removed servers, and each listed server with its player count.
