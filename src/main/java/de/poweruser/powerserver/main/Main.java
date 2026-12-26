@@ -25,7 +25,7 @@ public class Main {
             m = new MainWindow();
             m.setVisible(true);
         } else {
-            logger.log(LogLevel.VERY_LOW, "Operating in console mode. Check the log file " + logFile.getAbsolutePath() + " for a more detailed log", true);
+            logger.log(LogLevel.VERY_LOW, "Operating in console mode. Logging to stdout and " + logFile.getAbsolutePath());
         }
         File policyFile = new File("PowerServer.policy");
         SecurityAndBanManager secManager = new SecurityAndBanManager();
@@ -39,7 +39,7 @@ public class Main {
         PowerServer server = null;
         ConsoleReader reader = null;
         secManager.loadBanListFromFile();
-        logger.log(LogLevel.VERY_LOW, "Starting the master server ...", true);
+        logger.log(LogLevel.VERY_LOW, "Starting the master server ...");
         try {
             server = new PowerServer(secManager);
             if(m != null) {
@@ -48,16 +48,16 @@ public class Main {
                 reader = new ConsoleReader(server);
             }
         } catch(IOException e) {
-            Logger.logStackTraceStatic(LogLevel.VERY_LOW, "Failed to set up the server: " + e.toString(), e, true);
+            Logger.logStackTraceStatic(LogLevel.VERY_LOW, "Failed to set up the server: " + e.toString(), e);
         }
         boolean crash = false;
         if(server != null) {
             try {
                 server.mainloop();
-                logger.log(LogLevel.VERY_LOW, "Shutting down the master server ...", true);
+                logger.log(LogLevel.VERY_LOW, "Shutting down the master server ...");
             } catch(Exception e) {
                 crash = true;
-                Logger.logStackTraceStatic(LogLevel.VERY_LOW, "The server quit unexpectedly with an exception of type: " + e.toString(), e, true);
+                Logger.logStackTraceStatic(LogLevel.VERY_LOW, "The server quit unexpectedly with an exception of type: " + e.toString(), e);
             }
             server.shutdown();
         }

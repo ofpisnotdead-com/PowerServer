@@ -26,7 +26,7 @@ public class BanIPCommand extends CommandBase {
             try {
                 address = InetAddress.getByName(add);
             } catch(UnknownHostException e) {
-                Logger.logStatic(LogLevel.VERY_LOW, "The entered address " + add + " could not be resolved.", true);
+                Logger.logStatic(LogLevel.VERY_LOW, "The entered address " + add + " could not be resolved.");
                 return false;
             }
 
@@ -35,7 +35,7 @@ public class BanIPCommand extends CommandBase {
                 try {
                     date = this.parseBanDurationToDate(arguments[1]);
                 } catch(IllegalArgumentException e) {
-                    Logger.logStatic(LogLevel.VERY_LOW, "The entered duration is invalid, refer to the command help.", true);
+                    Logger.logStatic(LogLevel.VERY_LOW, "The entered duration is invalid, refer to the command help.");
                     return false;
                 }
                 if(date != null) {
@@ -45,12 +45,12 @@ public class BanIPCommand extends CommandBase {
                     if(expirationDate != null) {
                         message += " Expires on: " + expirationDate;
                     }
-                    Logger.logStatic(LogLevel.VERY_LOW, message, true);
+                    Logger.logStatic(LogLevel.VERY_LOW, message);
                     return true;
                 }
             } else {
                 this.server.getBanManager().addPermBan(address);
-                Logger.logStatic(LogLevel.VERY_LOW, "Permanent ban for " + address.toString() + " issued.", true);
+                Logger.logStatic(LogLevel.VERY_LOW, "Permanent ban for " + address.toString() + " issued.");
                 return true;
             }
         }

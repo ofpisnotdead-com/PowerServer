@@ -29,7 +29,7 @@ public class HelpCommand extends CommandBase {
         sb.append("If you need help with the settings, check:  https://github.com/Poweruser/PowerServer/wiki\n");
         sb.append("Developed by Poweruser - 2014\n\n");
         sb.append("Type 'commands' to see a list of available commands");
-        Logger.logStatic(LogLevel.VERY_LOW, sb.toString(), true);
+        Logger.logStatic(LogLevel.VERY_LOW, sb.toString());
 
     }
 }

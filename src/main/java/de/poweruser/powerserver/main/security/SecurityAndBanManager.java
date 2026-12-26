@@ -66,10 +66,10 @@ public class SecurityAndBanManager extends SecurityManager implements BanManager
                 }
             }
             if(entriesLoaded > 0) {
-                Logger.logStatic(LogLevel.VERY_LOW, "Ban list loaded. " + String.valueOf(entriesLoaded) + " entries", true);
+                Logger.logStatic(LogLevel.VERY_LOW, "Ban list loaded. " + String.valueOf(entriesLoaded) + " entries");
             }
         } catch(IOException e) {
-            Logger.logStatic(LogLevel.VERY_LOW, "Error while loading the ban list from file " + this.banListFile.getName() + ": " + e.toString(), true);
+            Logger.logStatic(LogLevel.VERY_LOW, "Error while loading the ban list from file " + this.banListFile.getName() + ": " + e.toString());
         } finally {
             if(br != null) {
                 try {
@@ -110,7 +110,7 @@ public class SecurityAndBanManager extends SecurityManager implements BanManager
             try {
                 this.banListFile.createNewFile();
             } catch(IOException e) {
-                Logger.logStatic(LogLevel.VERY_LOW, "Failed to create a new file " + this.banListFile.getName() + " to store the ban list:" + e.toString(), true);
+                Logger.logStatic(LogLevel.VERY_LOW, "Failed to create a new file " + this.banListFile.getName() + " to store the ban list:" + e.toString());
                 return false;
             }
         }
@@ -125,7 +125,7 @@ public class SecurityAndBanManager extends SecurityManager implements BanManager
                 }
                 writer.flush();
             } catch(IOException e) {
-                Logger.logStatic(LogLevel.VERY_LOW, "Error while saving the ban list to file " + this.banListFile.getName() + ": " + e.toString(), true);
+                Logger.logStatic(LogLevel.VERY_LOW, "Error while saving the ban list to file " + this.banListFile.getName() + ": " + e.toString());
             } finally {
                 if(writer != null) {
                     try {
@@ -135,7 +135,7 @@ public class SecurityAndBanManager extends SecurityManager implements BanManager
             }
             return true;
         } else {
-            Logger.logStatic(LogLevel.VERY_LOW, "Failed to save the ban list to file " + this.banListFile.getName() + ". Check the write access permissions.", true);
+            Logger.logStatic(LogLevel.VERY_LOW, "Failed to save the ban list to file " + this.banListFile.getName() + ". Check the write access permissions.");
         }
         return false;
     }

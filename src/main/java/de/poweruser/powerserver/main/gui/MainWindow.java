@@ -21,7 +21,6 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.text.DefaultCaret;
 import javax.swing.text.DefaultEditorKit;
 
-import de.poweruser.powerserver.logger.Logger;
 import de.poweruser.powerserver.main.PowerServer;
 
 public class MainWindow extends JFrame {
@@ -129,7 +128,6 @@ public class MainWindow extends JFrame {
         PrintStream ps = new PrintStream(taos);
         System.setErr(ps);
         System.setOut(ps);
-        Logger.guiInUse = true;
     }
 
     public void shutdown() {
