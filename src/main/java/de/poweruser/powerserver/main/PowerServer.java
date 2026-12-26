@@ -61,7 +61,7 @@ public class PowerServer {
     private MetricsServer metricsServer;
     private long lastMetricsUpdate;
 
-    public static final String VERSION = "1.3.0";
+    public static final String VERSION = "1.4.0";
 
     public static final int MASTERSERVER_UDP_PORT = 27900;
     public static final int MASTERSERVER_TCP_PORT = 28900;
