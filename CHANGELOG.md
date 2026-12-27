@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- The UDP flood filter forgot each sender as soon as it was added, so it never banned a flood.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added

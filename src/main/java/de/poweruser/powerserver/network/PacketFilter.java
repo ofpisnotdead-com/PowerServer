@@ -82,7 +82,7 @@ public class PacketFilter {
         }
 
         public boolean checkLastIncoming(long duration, TimeUnit unit) {
-            return this.lastIncoming < (System.currentTimeMillis() - TimeUnit.MILLISECONDS.convert(duration, unit));
+            return this.lastIncoming >= 0L && this.lastIncoming < (System.currentTimeMillis() - TimeUnit.MILLISECONDS.convert(duration, unit));
         }
     }
 
