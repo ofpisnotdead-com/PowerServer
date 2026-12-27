@@ -4,9 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.io.InputStream;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,5 +60,30 @@ class PacketFilterTest {
             assertTrue(this.filter.newIncoming(this.host, this.time + i));
         }
         assertFalse(this.filter.newIncoming(this.host, this.time + 51));
+    }
+
+    @Test
+    void heartbeatBurstFromTheCaptureIsNotRejected() throws Exception {
+        for(String line: burst()) {
+            String[] parts = line.split(" ");
+            if(parts[1].equals("heartbeat")) {
+                assertTrue(this.filter.newIncoming(this.host, this.time + Long.parseLong(parts[0])));
+            }
+        }
+    }
+
+    @Test
+    void theSameBurstWouldBeRejectedIfItsAnswersCounted() throws Exception {
+        boolean rejected = false;
+        for(String line: burst()) {
+            rejected |= !this.filter.newIncoming(this.host, this.time + Long.parseLong(line.split(" ")[0]));
+        }
+        assertTrue(rejected);
+    }
+
+    private static List<String> burst() throws Exception {
+        try(InputStream in = PacketFilterTest.class.getResourceAsStream("/burst-2026-12-26.txt")) {
+            return new String(in.readAllBytes(), StandardCharsets.US_ASCII).lines().toList();
+        }
     }
 }

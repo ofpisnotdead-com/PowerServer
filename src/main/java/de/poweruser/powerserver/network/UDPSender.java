@@ -19,8 +19,10 @@ public class UDPSender {
     private DatagramSocket udpSocket;
     private HashMap<SocketAddress, DatagramPacket> queries;
     private HashMap<SocketAddress, DatagramPacket> broadcasts;
+    private QueryTracker queryTracker;
 
-    public UDPSender(DatagramSocket udpSocket) {
+    public UDPSender(DatagramSocket udpSocket, QueryTracker queryTracker) {
+        this.queryTracker = queryTracker;
         this.queries = new HashMap<SocketAddress, DatagramPacket>();
         this.broadcasts = new HashMap<SocketAddress, DatagramPacket>();
         this.udpSocket = udpSocket;
@@ -41,8 +43,11 @@ public class UDPSender {
     }
 
     public void flush() {
+        long now = System.currentTimeMillis();
+        this.queryTracker.removeExpired(now);
         for(DatagramPacket packet: this.queries.values()) {
             try {
+                this.queryTracker.querySent(packet.getSocketAddress(), now);
                 this.udpSocket.send(packet);
             } catch(IOException e) {
                 Logger.logStatic(LogLevel.VERY_LOW, e.toString() + "\nFailed to send a server query to " + packet.getSocketAddress().toString() + " - Content: " + new String(packet.getData()));

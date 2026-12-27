@@ -4,6 +4,7 @@
 
 ### Fixed
 - The UDP flood filter forgot each sender as soon as it was added, so it never banned a flood.
+- Answers to the master's own status queries no longer count towards the flood limit, so a game server that sends a burst of heartbeats is not banned.
 
 ## [1.4.0] - 2026-12-26
 
