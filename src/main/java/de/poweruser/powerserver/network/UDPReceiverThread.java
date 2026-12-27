@@ -24,8 +24,10 @@ public class UDPReceiverThread extends Observable implements Runnable {
     private BanManager<InetAddress> banManager;
     private PacketFilter packetFilter;
     private Settings settings;
+    private QueryTracker queryTracker;
 
-    public UDPReceiverThread(DatagramSocket socket, Settings settings, BanManager<InetAddress> banManager) throws SocketException {
+    public UDPReceiverThread(DatagramSocket socket, Settings settings, BanManager<InetAddress> banManager, QueryTracker queryTracker) throws SocketException {
+        this.queryTracker = queryTracker;
         this.socket = socket;
         this.banManager = banManager;
         this.settings = settings;
@@ -45,7 +47,8 @@ public class UDPReceiverThread extends Observable implements Runnable {
                 this.socket.receive(packet);
                 if(!this.banManager.isBanned(packet.getAddress())) {
                     InetAddress sender = packet.getAddress();
-                    if(this.packetFilter.newIncoming(sender, System.currentTimeMillis())) {
+                    long now = System.currentTimeMillis();
+                    if(this.queryTracker.isAnswer(packet.getSocketAddress(), packet.getData(), packet.getLength(), now) || this.packetFilter.newIncoming(sender, now)) {
                         received = true;
                     } else {
                         this.banSender(sender, this.settings.getTempBanDuration(TimeUnit.MINUTES), TimeUnit.MINUTES);

@@ -50,9 +50,15 @@ services:
     volumes:
       - flood:/data
       - ./config/private.cfg:/data/settings.cfg:ro,z
+  burst:
+    <<: *master
+    networks: {test: {ipv4_address: 192.0.2.16}}
+    volumes:
+      - burst:/data
+      - ./config/private.cfg:/data/settings.cfg:ro,z
   tests:
     image: docker.io/library/ruby:3.4-slim
-    depends_on: {master: *healthy, peer-a: *healthy, peer-b: *healthy, limits: *healthy, connections: *healthy, flood: *healthy}
+    depends_on: {master: *healthy, peer-a: *healthy, peer-b: *healthy, limits: *healthy, connections: *healthy, flood: *healthy, burst: *healthy}
     networks: {test: {ipv4_address: 192.0.2.20}}
     environment: {BB_SELF: 192.0.2.20}
     working_dir: /bb
@@ -75,3 +81,4 @@ volumes:
   limits:
   connections:
   flood:
+  burst:

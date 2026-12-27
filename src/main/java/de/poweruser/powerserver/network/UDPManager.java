@@ -23,9 +23,10 @@ public class UDPManager implements Observer {
     public UDPManager(int port, Settings settings, BanManager<InetAddress> banManager) throws SocketException {
         this.socket = new DatagramSocket(port);
         this.socket.setSoTimeout(10000);
-        this.receiver = new UDPReceiverThread(socket, settings, banManager);
+        QueryTracker queryTracker = new QueryTracker();
+        this.receiver = new UDPReceiverThread(socket, settings, banManager, queryTracker);
         this.receiver.addObserver(this);
-        this.sender = new UDPSender(socket);
+        this.sender = new UDPSender(socket, queryTracker);
         this.messageQueue = new ConcurrentLinkedQueue<UDPMessage>();
     }
 

@@ -13,6 +13,7 @@ PEER_B = '192.0.2.12'
 LIMITS = '192.0.2.13'
 CONNECTIONS = '192.0.2.14'
 FLOOD = '192.0.2.15'
+BURST = '192.0.2.16'
 
 class FakeServer
   attr_reader :port, :queries
